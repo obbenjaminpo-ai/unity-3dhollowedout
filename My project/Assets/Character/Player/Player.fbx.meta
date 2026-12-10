@@ -1,7 +1,7 @@
 fileFormatVersion: 2
 guid: a4b30c6c2760c01459fef0863777b5b1
 ModelImporter:
-  serializedVersion: 20200
+  serializedVersion: 22200
   internalIDToNameTable:
   - first:
       74: -203655887218126122
@@ -21,47 +21,47 @@ ModelImporter:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ch15_1001_Diffuse
-    second: {fileID: 2800000, guid: 96bf959476e50ab4b92296645f27aec1, type: 3}
+    second: {fileID: 2800000, guid: 18d427d8104797f4aad49dece3a2cbbb, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ch15_1001_Glossiness
-    second: {fileID: 2800000, guid: 4672b98c3275d7c429557d75be64f0d9, type: 3}
+    second: {fileID: 2800000, guid: b503beec30260134fb86357e314ba8ca, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ch15_1001_Normal
-    second: {fileID: 2800000, guid: 92a1d68175071c7419f3cd500273855b, type: 3}
+    second: {fileID: 2800000, guid: 0116ba32686a9fb43895840321f9c8a6, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ch15_1001_Specular
-    second: {fileID: 2800000, guid: c0d20fc53db2bdc4abe4573824a19e2f, type: 3}
+    second: {fileID: 2800000, guid: 9be5f86b3c46c7143b81d8f7da5a5c0f, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ch15_1002_Diffuse
-    second: {fileID: 2800000, guid: d947717cde662ee418615e9e78b2dd3c, type: 3}
+    second: {fileID: 2800000, guid: fd81469c262c52c48a7d3e58bb6b841a, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ch15_1002_Emissive
-    second: {fileID: 2800000, guid: 24e963e2503056c48b55ea24c6e6383f, type: 3}
+    second: {fileID: 2800000, guid: 09778036a7c273f4db1e63b13c4ce814, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ch15_1002_Glossiness
-    second: {fileID: 2800000, guid: 35097315f2c599244872c8e9ba3894cf, type: 3}
+    second: {fileID: 2800000, guid: 5a82635f63c0f1844b30fb2545e8dc6d, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ch15_1002_Normal
-    second: {fileID: 2800000, guid: 71f08cf9ca7848442a9b41d5a3e92627, type: 3}
+    second: {fileID: 2800000, guid: ad5656898a09fd84da1282b2c91bf61a, type: 3}
   - first:
       type: UnityEngine:Texture2D
       assembly: UnityEngine.CoreModule
       name: Ch15_1002_Specular
-    second: {fileID: 2800000, guid: f2982d5c7070a4e4d9419291e44a3f53, type: 3}
+    second: {fileID: 2800000, guid: 11b1dd7a6b588c045994ff7f8a1d24bf, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -72,8 +72,10 @@ ModelImporter:
     bakeSimulation: 0
     resampleCurves: 1
     optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
     motionNodeName: 
-    rigImportErrors: 
+    rigImportErrors: "Invalid copied Avatar Rig Configuration:\n\tNo human bone found.
+      Ensure both rig type match\n"
     rigImportWarnings: 
     animationImportErrors: 
     animationImportWarnings: 
@@ -97,10 +99,12 @@ ModelImporter:
     addColliders: 0
     useSRGBMaterialColor: 1
     sortHierarchyByName: 1
+    importPhysicalCameras: 1
     importVisibility: 1
     importBlendShapes: 1
     importCameras: 1
     importLights: 1
+    nodeNameCollisionStrategy: 0
     fileIdsGeneration: 2
     swapUVChannels: 0
     generateSecondaryUV: 0
@@ -112,6 +116,7 @@ ModelImporter:
     skinWeightsMode: 0
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
+    optimizeBones: 1
     meshOptimizationFlags: -1
     indexFormat: 0
     secondaryUVAngleDistortion: 8
@@ -122,6 +127,7 @@ ModelImporter:
     secondaryUVMinObjectScale: 1
     secondaryUVPackMargin: 4
     useFileScale: 1
+    strictVertexDataChecks: 0
   tangentSpace:
     normalSmoothAngle: 60
     normalImportMode: 0
@@ -152,8 +158,10 @@ ModelImporter:
   autoGenerateAvatarMappingIfUnspecified: 1
   animationType: 3
   humanoidOversampling: 1
-  avatarSetup: 1
+  avatarSetup: 2
   addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 0
+  remapMaterialsIfMaterialImportModeIsNone: 1
   additionalBone: 0
   userData: 
   assetBundleName: 
