@@ -37,7 +37,7 @@ public class PlayerWeapons : MonoBehaviour
     public bool IsAiming   { get; private set; }
     public bool IsReloading { get; private set; }
     public WeaponDefinition CurrentWeapon =>
-        (slots != null && CurrentSlot < slots.Length) ? slots[CurrentSlot] : null;
+        (slots != null && CurrentSlot >= 0 && CurrentSlot < slots.Length) ? slots[CurrentSlot] : null;
     public int CurrentAmmo  => (slots == null || CurrentSlot >= slots.Length) ? 0 : magAmmo[CurrentSlot];
     public int ReserveAmmo  => (slots == null || CurrentSlot >= slots.Length) ? 0 : reserveAmmo[CurrentSlot];
 
@@ -60,7 +60,7 @@ public class PlayerWeapons : MonoBehaviour
             magAmmo[i]    = slots[i].magazineSize;
             reserveAmmo[i] = slots[i].reserveAmmo;
         }
-        CurrentSlot = 0;
+        CurrentSlot = -1; // START UNARMED
     }
 
     void Update()

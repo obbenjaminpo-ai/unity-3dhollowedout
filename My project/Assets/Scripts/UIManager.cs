@@ -101,16 +101,22 @@ public class UIManager : MonoBehaviour
         if (interactText != null) interactText.text = text;
     }
 
-    void UpdateAmmo()
+  void UpdateAmmo()
     {
         if (weapons == null) return;
 
-        if (weaponNameText != null && weapons.CurrentWeapon != null)
-            weaponNameText.text = weapons.CurrentWeapon.name;
+        // Check if we actually have a gun equipped (not null, and not melee)
+        bool hasGun = weapons.CurrentWeapon != null && !weapons.CurrentWeapon.isMelee;
 
-        if (ammoText != null)
-            ammoText.text = weapons.CurrentWeapon != null && weapons.CurrentWeapon.isMelee
-                ? "—"
-                : $"{weapons.CurrentAmmo} / {weapons.ReserveAmmo}";
+        // Toggle the visibility of the text objects on or off
+        if (weaponNameText != null) weaponNameText.gameObject.SetActive(hasGun);
+        if (ammoText != null) ammoText.gameObject.SetActive(hasGun);
+
+        // If we have a gun, update the text
+        if (hasGun)
+        {
+            weaponNameText.text = weapons.CurrentWeapon.name;
+            ammoText.text = $"{weapons.CurrentAmmo} / {weapons.ReserveAmmo}";
+        }
     }
 }
