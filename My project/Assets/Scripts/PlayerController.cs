@@ -185,17 +185,21 @@ public class PlayerController : MonoBehaviour
         controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
 
         // ---- rotation ----------------------------------------------------
-        if (rotateToMoveDirection)
+        if (cameraTransform != null)
         {
-            Vector3 faceDir = horizontalVelocity;
-            if (weapons != null && weapons.IsAiming && cameraTransform != null)
-                faceDir = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up);
+            Vector3 camForward = cameraTransform.forward;
+            camForward.y = 0f;
 
-            if (faceDir.sqrMagnitude > 0.25f)
+            if (camForward.sqrMagnitude > 0.01f)
             {
-                Quaternion targetRot = Quaternion.LookRotation(faceDir.normalized, Vector3.up);
-                Transform t = meshRoot != null ? meshRoot : transform;
-                t.rotation = Quaternion.Slerp(t.rotation, targetRot, turnSpeed * Time.deltaTime);
+                // 1. Get the camera's forward direction
+                Quaternion targetRot = Quaternion.LookRotation(camForward.normalized, Vector3.up);
+                
+                // 2. NEW LINE: Flip it 180 degrees so the model faces the right way
+                targetRot *= Quaternion.Euler(0, 180f, 0);
+
+                // 3. Apply the rotation
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, turnSpeed * Time.deltaTime);
             }
         }
 

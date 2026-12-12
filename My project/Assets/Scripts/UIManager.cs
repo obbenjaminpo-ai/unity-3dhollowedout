@@ -101,18 +101,20 @@ public class UIManager : MonoBehaviour
         if (interactText != null) interactText.text = text;
     }
 
-  void UpdateAmmo()
+  public GameObject crosshairImage; // Add this near the top with your other UI elements
+
+    void UpdateAmmo()
     {
         if (weapons == null) return;
 
-        // Check if we actually have a gun equipped (not null, and not melee)
         bool hasGun = weapons.CurrentWeapon != null && !weapons.CurrentWeapon.isMelee;
 
-        // Toggle the visibility of the text objects on or off
         if (weaponNameText != null) weaponNameText.gameObject.SetActive(hasGun);
         if (ammoText != null) ammoText.gameObject.SetActive(hasGun);
+        
+        // NEW: Show/hide crosshair
+        if (crosshairImage != null) crosshairImage.SetActive(hasGun);
 
-        // If we have a gun, update the text
         if (hasGun)
         {
             weaponNameText.text = weapons.CurrentWeapon.name;
