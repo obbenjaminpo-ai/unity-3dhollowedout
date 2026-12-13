@@ -1,78 +1,77 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+
+public enum WeaponCategory { Primary, Secondary, Melee }
 
 [Serializable]
 public class WeaponDefinition
 {
-    public string  name         = "Weapon";
-    public bool    isMelee      = false;
-    public float   damage       = 25f;
-    public float   range        = 100f;
-    public float   fireRate     = 0.12f;   
-    public bool    automatic    = true;
-    public int     magazineSize = 30;
-    public int     reserveAmmo  = 120;
-    public float   reloadTime   = 1.8f;
-    public float   spread       = 0.4f;    
+    public string name = "Weapon";
+    public WeaponCategory category = WeaponCategory.Primary;
+    public bool isMelee = false;
+    public float damage = 25f;
+    public float range = 100f;
+    public float fireRate = 0.12f;
+    public bool automatic = true;
+    public int magazineSize = 30;
+    public int reserveAmmo = 120;
+    public float reloadTime = 1.8f;
+    public float spread = 0.4f;
+
+    [Header("3D Model & Offsets")]
+    public GameObject visualPrefab;
+    public Vector3 spawnPosOffset = Vector3.zero;
+    public Vector3 spawnRotOffset = Vector3.zero;
+}
+
+public class WeaponInstance
+{
+    public WeaponDefinition def;
+    public int currentAmmo;
+    public int currentReserve;
+
+    public WeaponInstance(WeaponDefinition definition)
+    {
+        def = definition;
+        currentAmmo = def.magazineSize;
+        currentReserve = def.reserveAmmo;
+    }
 }
 
 public class PlayerWeapons : MonoBehaviour
 {
     [Header("References")]
     public ThirdPersonCamera cameraRig;
-    public Transform aimOrigin;              
-    public Transform weaponHolder;           
+    public Transform aimOrigin;
+    public Transform weaponHolder;
     public LayerMask hitLayers = ~0;
-
-    [Header("Slots: 0 = Primary, 1 = Secondary, 2 = Melee")]
-    public WeaponDefinition[] slots = new WeaponDefinition[3];
 
     [Header("Melee")]
     public float meleeRadius = 0.6f;
 
     [Header("Visuals")]
-    public Transform[] equippedModels = new Transform[3]; 
-    public Transform muzzlePoint; 
-    public ParticleSystem activeMuzzleFlash; 
-    public LineRenderer bulletTracer; 
-    
-    private float tracerTimer = 0f; 
+    public Transform muzzlePoint;
+    public ParticleSystem activeMuzzleFlash;
+    public LineRenderer bulletTracer;
+    private float tracerTimer = 0f;
+    private GameObject activeWeaponVisual;
 
-    // ---- Public state ----
-    public int CurrentSlot { get; private set; }
-    public bool IsAiming   { get; private set; }
-    public bool IsReloading { get; private set; }
-    public WeaponDefinition CurrentWeapon =>
-        (slots != null && CurrentSlot >= 0 && CurrentSlot < slots.Length) ? slots[CurrentSlot] : null;
-    
-    public int CurrentAmmo  => (slots == null || CurrentSlot < 0 || CurrentSlot >= slots.Length) ? 0 : magAmmo[CurrentSlot];
-    public int ReserveAmmo  => (slots == null || CurrentSlot < 0 || CurrentSlot >= slots.Length) ? 0 : reserveAmmo[CurrentSlot];
+    [Header("Inventory (Runtime)")]
+    public List<WeaponInstance> inventory = new List<WeaponInstance>();
+    public WeaponInstance CurrentWeaponInstance { get; private set; }
 
-    // ---- Events for UI ----
     public event Action OnAmmoChanged;
     public event Action<int> OnWeaponChanged;
 
-    private int[] magAmmo;
-    private int[] reserveAmmo;
+    public bool IsAiming { get; private set; }
+    public bool IsReloading { get; private set; }
+    public bool HasWeapon => CurrentWeaponInstance != null;
+    public int CurrentAmmo => CurrentWeaponInstance != null ? CurrentWeaponInstance.currentAmmo : 0;
+    public int ReserveAmmo => CurrentWeaponInstance != null ? CurrentWeaponInstance.currentReserve : 0;
+
     private float nextFireTime;
-    public bool[] unlockedWeapons = new bool[3];
-
-    void Awake()
-    {
-        int n = slots != null ? slots.Length : 0;
-        magAmmo = new int[n];
-        reserveAmmo = new int[n];
-        unlockedWeapons = new bool[n]; 
-
-        for (int i = 0; i < n; i++)
-        {
-            if (slots[i] == null) continue;
-            magAmmo[i]    = slots[i].magazineSize;
-            reserveAmmo[i] = slots[i].reserveAmmo;
-        }
-        CurrentSlot = -1; // Start unarmed
-    }
 
     void Update()
     {
@@ -80,53 +79,45 @@ public class PlayerWeapons : MonoBehaviour
 
         if (canControl)
         {
-            if (Input.GetKeyDown(KeyCode.Alpha1)) SwitchSlot(0);
-            if (Input.GetKeyDown(KeyCode.Alpha2)) SwitchSlot(1);
-            if (Input.GetKeyDown(KeyCode.Alpha3)) SwitchSlot(2);
-            if (Input.GetKeyDown(KeyCode.X))      SwitchSlot(-1); 
+            if (Input.GetKeyDown(KeyCode.Alpha1)) SwitchCategory(WeaponCategory.Primary);
+            if (Input.GetKeyDown(KeyCode.Alpha2)) SwitchCategory(WeaponCategory.Secondary);
+            if (Input.GetKeyDown(KeyCode.Alpha3)) SwitchCategory(WeaponCategory.Melee);
+            if (Input.GetKeyDown(KeyCode.X)) Unequip();
+
+            float scroll = Input.GetAxis("Mouse ScrollWheel");
+            if (scroll > 0.1f) CycleWeapon(1);
+            else if (scroll < -0.1f) CycleWeapon(-1);
         }
 
-        bool wantAim = canControl && Input.GetMouseButton(1)
-                       && CurrentWeapon != null && !CurrentWeapon.isMelee
-                       && !IsReloading;
+        bool wantAim = canControl && Input.GetMouseButton(1) && HasWeapon && !CurrentWeaponInstance.def.isMelee && !IsReloading;
         IsAiming = wantAim;
         if (cameraRig != null) cameraRig.IsAiming = IsAiming;
 
-        // --- TIMER FOR TRACER LINE ---
         if (tracerTimer > 0f)
         {
             tracerTimer -= Time.deltaTime;
-            if (tracerTimer <= 0f && bulletTracer != null)
-            {
-                bulletTracer.enabled = false; // Turn off when time is up
-            }
+            if (tracerTimer <= 0f && bulletTracer != null) bulletTracer.enabled = false;
         }
 
-        if (!canControl || CurrentWeapon == null) return;
+        if (!canControl || !HasWeapon) return;
 
         if (Input.GetKeyDown(KeyCode.R)) Reload();
 
-        bool fire = CurrentWeapon.automatic
-            ? Input.GetMouseButton(0)
-            : Input.GetMouseButtonDown(0);
-
+        bool fire = CurrentWeaponInstance.def.automatic ? Input.GetMouseButton(0) : Input.GetMouseButtonDown(0);
         if (fire && Time.time >= nextFireTime && !IsReloading)
         {
-            nextFireTime = Time.time + CurrentWeapon.fireRate;
+            nextFireTime = Time.time + CurrentWeaponInstance.def.fireRate;
             TryFire();
         }
     }
 
+    // --- THIS IS THE ONLY ROTATION CODE IN THIS SCRIPT ---
     void LateUpdate()
     {
-        if (weaponHolder != null && aimOrigin != null && CurrentWeapon != null && !CurrentWeapon.isMelee)
+        if (weaponHolder != null && aimOrigin != null && HasWeapon && !CurrentWeaponInstance.def.isMelee)
         {
-            Vector3 aimTarget = aimOrigin.position + aimOrigin.forward * 50f;
-            Vector3 lookDir = aimTarget - weaponHolder.position;
-            
-            Quaternion targetRotation = Quaternion.LookRotation(lookDir, Vector3.up) * Quaternion.Euler(0, 180f, 0);
-            
-            weaponHolder.rotation = targetRotation;
+            // Make the weapon holder point exactly where the camera is pointing
+            weaponHolder.rotation = aimOrigin.rotation;
         }
         else if (weaponHolder != null)
         {
@@ -134,62 +125,128 @@ public class PlayerWeapons : MonoBehaviour
         }
     }
 
-    public void SwitchSlot(int index)
+    public void AddWeapon(WeaponDefinition def)
     {
-        if (index < -1 || index >= slots.Length) return;
-        if (index == CurrentSlot) return;
-        if (index >= 0 && slots[index] == null) return;
-        if (index >= 0 && !unlockedWeapons[index]) return; 
+        foreach (var inst in inventory)
+        {
+            if (inst.def == def) { EquipWeapon(inst); return; } 
+        }
+
+        WeaponInstance newInstance = new WeaponInstance(def);
+        inventory.Add(newInstance);
+        EquipWeapon(newInstance);
+    }
+
+    public void SwitchCategory(WeaponCategory cat)
+    {
+        List<WeaponInstance> catWeapons = inventory.FindAll(w => w.def.category == cat);
+        if (catWeapons.Count == 0) return;
+
+        if (HasWeapon && CurrentWeaponInstance.def.category == cat)
+        {
+            int currentIndex = catWeapons.IndexOf(CurrentWeaponInstance);
+            int nextIndex = (currentIndex + 1) % catWeapons.Count;
+            EquipWeapon(catWeapons[nextIndex]);
+        }
+        else
+        {
+            EquipWeapon(catWeapons[0]);
+        }
+    }
+
+    public void CycleWeapon(int direction)
+    {
+        if (inventory.Count == 0) return;
+        int currentIndex = HasWeapon ? inventory.IndexOf(CurrentWeaponInstance) : -1;
+        int nextIndex = currentIndex + direction;
+
+        if (nextIndex >= inventory.Count) nextIndex = 0;
+        if (nextIndex < 0) nextIndex = inventory.Count - 1;
+
+        EquipWeapon(inventory[nextIndex]);
+    }
+
+    public void Unequip()
+    {
+        CurrentWeaponInstance = null;
+        if (activeWeaponVisual != null) Destroy(activeWeaponVisual);
+        OnAmmoChanged?.Invoke();
+        OnWeaponChanged?.Invoke(-1);
+    }
+
+    private void EquipWeapon(WeaponInstance instance)
+    {
+        if (CurrentWeaponInstance == instance) return;
 
         StopAllCoroutines();
         IsReloading = false;
-        CurrentSlot = index;
+        CurrentWeaponInstance = instance;
         IsAiming = false;
         if (cameraRig != null) cameraRig.IsAiming = false;
 
-        for (int i = 0; i < equippedModels.Length; i++)
+        if (activeWeaponVisual != null) Destroy(activeWeaponVisual);
+        
+        // Reset these to null so we don't hold onto the old gun's references!
+        muzzlePoint = null;
+        activeMuzzleFlash = null;
+
+        if (instance.def.visualPrefab != null)
         {
-            if (equippedModels[i] != null)
-                equippedModels[i].gameObject.SetActive(i == index);
+            activeWeaponVisual = Instantiate(instance.def.visualPrefab, weaponHolder);
+            activeWeaponVisual.transform.localPosition = instance.def.spawnPosOffset;
+            activeWeaponVisual.transform.localRotation = Quaternion.Euler(instance.def.spawnRotOffset);
+
+            // Look for the MuzzlePoint
+            Transform newMuzzle = activeWeaponVisual.transform.Find("MuzzlePoint");
+            if (newMuzzle != null)
+            {
+                muzzlePoint = newMuzzle;
+            }
+            else
+            {
+                // Fallback: If the gun doesn't have a MuzzlePoint, just use the gun's center
+                muzzlePoint = activeWeaponVisual.transform; 
+            }
+
+            ParticleSystem newFlash = activeWeaponVisual.GetComponentInChildren<ParticleSystem>();
+            if (newFlash != null) activeMuzzleFlash = newFlash;
         }
 
-        OnWeaponChanged?.Invoke(index);
+        OnWeaponChanged?.Invoke(inventory.IndexOf(instance));
         OnAmmoChanged?.Invoke();
     }
-
+    
     void TryFire()
     {
-        if (CurrentWeapon.isMelee) { MeleeAttack(); return; }
-        if (CurrentAmmo <= 0) { Reload(); return; }
+        if (CurrentWeaponInstance.def.isMelee) { MeleeAttack(); return; }
+        if (CurrentWeaponInstance.currentAmmo <= 0) { Reload(); return; }
 
-        magAmmo[CurrentSlot]--;
+        CurrentWeaponInstance.currentAmmo--;
         OnAmmoChanged?.Invoke();
 
         Vector3 origin = aimOrigin != null ? aimOrigin.position : transform.position;
         Vector3 dir    = aimOrigin != null ? aimOrigin.forward   : transform.forward;
 
-        float s = CurrentWeapon.spread * (IsAiming ? 0.35f : 1f);
+        float s = CurrentWeaponInstance.def.spread * (IsAiming ? 0.35f : 1f);
         dir = Quaternion.Euler(UnityEngine.Random.Range(-s, s), UnityEngine.Random.Range(-s, s), 0f) * dir;
 
-        Vector3 hitPoint = origin + (dir * CurrentWeapon.range);
+        Vector3 hitPoint = origin + (dir * CurrentWeaponInstance.def.range);
 
-        if (Physics.Raycast(origin, dir, out RaycastHit hit, CurrentWeapon.range, hitLayers, QueryTriggerInteraction.Ignore))
+        if (Physics.Raycast(origin, dir, out RaycastHit hit, CurrentWeaponInstance.def.range, hitLayers, QueryTriggerInteraction.Ignore))
         {
             hitPoint = hit.point;
             var dmg = hit.collider.GetComponentInParent<IDamageable>();
-            if (dmg != null) dmg.TakeDamage(CurrentWeapon.damage);
+            if (dmg != null) dmg.TakeDamage(CurrentWeaponInstance.def.damage);
         }
 
         if (activeMuzzleFlash != null) activeMuzzleFlash.Play(); 
 
         if (muzzlePoint != null && bulletTracer != null)
         {
-            muzzlePoint.LookAt(hitPoint); 
-
+           // muzzlePoint.LookAt(hitPoint); 
             bulletTracer.enabled = true;
             bulletTracer.SetPosition(0, muzzlePoint.position);
             bulletTracer.SetPosition(1, hitPoint);
-            
             tracerTimer = 0.02f; 
         }
     }
@@ -202,55 +259,30 @@ public class PlayerWeapons : MonoBehaviour
         {
             if (c.transform.root == transform.root) continue;
             var dmg = c.GetComponentInParent<IDamageable>();
-            if (dmg != null) dmg.TakeDamage(CurrentWeapon.damage);
+            if (dmg != null) dmg.TakeDamage(CurrentWeaponInstance.def.damage);
         }
     }
 
     public void Reload()
     {
-        if (IsReloading || CurrentWeapon == null || CurrentWeapon.isMelee) return;
-        if (CurrentAmmo >= CurrentWeapon.magazineSize) return;
-        if (ReserveAmmo <= 0) return;
-        StartCoroutine(ReloadRoutine(CurrentSlot));
+        if (IsReloading || !HasWeapon || CurrentWeaponInstance.def.isMelee) return;
+        if (CurrentWeaponInstance.currentAmmo >= CurrentWeaponInstance.def.magazineSize) return;
+        if (CurrentWeaponInstance.currentReserve <= 0) return;
+        StartCoroutine(ReloadRoutine());
     }
 
-    IEnumerator ReloadRoutine(int slot)
+    IEnumerator ReloadRoutine()
     {
         IsReloading = true;
-        yield return new WaitForSeconds(CurrentWeapon.reloadTime);
+        yield return new WaitForSeconds(CurrentWeaponInstance.def.reloadTime);
 
-        int need = slots[slot].magazineSize - magAmmo[slot];
-        int take = Mathf.Min(need, reserveAmmo[slot]);
-        magAmmo[slot]    += take;
-        reserveAmmo[slot] -= take;
+        int need = CurrentWeaponInstance.def.magazineSize - CurrentWeaponInstance.currentAmmo;
+        int take = Mathf.Min(need, CurrentWeaponInstance.currentReserve);
+        
+        CurrentWeaponInstance.currentAmmo += take;
+        CurrentWeaponInstance.currentReserve -= take;
 
         IsReloading = false;
         OnAmmoChanged?.Invoke();
-    }
-
-    public void PickupWeapon(int slotIndex, GameObject visualPrefab, Vector3 posOffset, Vector3 rotOffset)
-    {
-        if (slotIndex >= 0 && slotIndex < slots.Length)
-        {
-            unlockedWeapons[slotIndex] = true;
-
-            if (equippedModels[slotIndex] != null)
-            {
-                Destroy(equippedModels[slotIndex].gameObject);
-            }
-
-            GameObject newModel = Instantiate(visualPrefab, weaponHolder);
-            newModel.transform.localPosition = posOffset;
-            newModel.transform.localRotation = Quaternion.Euler(rotOffset);
-
-            Transform newMuzzle = newModel.transform.Find("MuzzlePoint");
-            if (newMuzzle != null) muzzlePoint = newMuzzle;
-
-            ParticleSystem newFlash = newModel.GetComponentInChildren<ParticleSystem>();
-            if (newFlash != null) activeMuzzleFlash = newFlash;
-
-            equippedModels[slotIndex] = newModel.transform;
-            SwitchSlot(slotIndex);
-        }
     }
 }

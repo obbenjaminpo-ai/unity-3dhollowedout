@@ -15,6 +15,7 @@ public class ThirdPersonCamera : MonoBehaviour
     public float minPitch = -30f;
     public float maxPitch = 65f;
     public float sensitivity = 2.5f;
+    public bool invertY = false;
     public float aimSensitivityMultiplier = 0.55f;
 
     [Header("Shoulder Offset")]
@@ -67,9 +68,15 @@ public class ThirdPersonCamera : MonoBehaviour
         if (inputEnabled)
         {
             float sens = sensitivity * (IsAiming ? aimSensitivityMultiplier : 1f);
-            yaw   += Input.GetAxis("Mouse X") * sens;
-            pitch -= Input.GetAxis("Mouse Y") * sens;
-            pitch  = Mathf.Clamp(pitch, minPitch, maxPitch);
+            
+            yaw += Input.GetAxis("Mouse X") * sens;
+            
+            // --- THIS IS THE NEW INVERT Y LOGIC ---
+            float yInput = Input.GetAxis("Mouse Y") * (invertY ? -1f : 1f);
+            pitch -= yInput * sens;
+            // --------------------------------------
+            
+            pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
         }
 
         // ---- 2. Pivot ---------------------------------------------------

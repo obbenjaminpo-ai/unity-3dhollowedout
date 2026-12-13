@@ -185,20 +185,22 @@ public class PlayerController : MonoBehaviour
         controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
 
         // ---- rotation ----------------------------------------------------
-        if (cameraTransform != null)
+        if (weapons != null && weapons.HasWeapon && !weapons.CurrentWeaponInstance.def.isMelee && cameraTransform != null)
         {
-            Vector3 camForward = cameraTransform.forward;
-            camForward.y = 0f;
-
-            if (camForward.sqrMagnitude > 0.01f)
+            // If holding a gun, force the ENTIRE player to face the camera direction
+            Vector3 camForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
+            Quaternion targetRot = Quaternion.LookRotation(camForward, Vector3.up) * Quaternion.Euler(0, 180f, 0); // The 180 flip we added earlier
+            
+            // Notice we use 'transform.rotation' instead of 't.rotation' so it moves the body AND the gun
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, turnSpeed * Time.deltaTime);
+        }
+        else if (rotateToMoveDirection)
+        {
+            // If unarmed or melee, rotate towards movement direction
+            Vector3 faceDir = horizontalVelocity;
+            if (faceDir.sqrMagnitude > 0.25f)
             {
-                // 1. Get the camera's forward direction
-                Quaternion targetRot = Quaternion.LookRotation(camForward.normalized, Vector3.up);
-                
-                // 2. NEW LINE: Flip it 180 degrees so the model faces the right way
-                targetRot *= Quaternion.Euler(0, 180f, 0);
-
-                // 3. Apply the rotation
+                Quaternion targetRot = Quaternion.LookRotation(faceDir.normalized, Vector3.up);
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, turnSpeed * Time.deltaTime);
             }
         }

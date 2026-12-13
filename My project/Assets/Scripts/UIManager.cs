@@ -44,13 +44,7 @@ public class UIManager : MonoBehaviour
     void Update()
     {
         // ESC has priority
-        if (Input.GetKeyDown(KeyCode.Escape))
-        {
-            if (menuOpen)                   SetMenu(false);
-            else if (mapOpen || invOpen)    CloseAll();
-            else                            SetMenu(true);
-            return;
-        }
+       
 
         if (menuOpen) return;
 
@@ -107,17 +101,15 @@ public class UIManager : MonoBehaviour
     {
         if (weapons == null) return;
 
-        bool hasGun = weapons.CurrentWeapon != null && !weapons.CurrentWeapon.isMelee;
+        bool hasGun = weapons.HasWeapon && !weapons.CurrentWeaponInstance.def.isMelee;
 
         if (weaponNameText != null) weaponNameText.gameObject.SetActive(hasGun);
         if (ammoText != null) ammoText.gameObject.SetActive(hasGun);
-        
-        // NEW: Show/hide crosshair
         if (crosshairImage != null) crosshairImage.SetActive(hasGun);
 
         if (hasGun)
         {
-            weaponNameText.text = weapons.CurrentWeapon.name;
+            weaponNameText.text = weapons.CurrentWeaponInstance.def.name;
             ammoText.text = $"{weapons.CurrentAmmo} / {weapons.ReserveAmmo}";
         }
     }
