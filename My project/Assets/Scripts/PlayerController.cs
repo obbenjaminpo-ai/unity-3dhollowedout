@@ -185,24 +185,24 @@ public class PlayerController : MonoBehaviour
         controller.Move((horizontalVelocity + Vector3.up * verticalVelocity) * Time.deltaTime);
 
         // ---- rotation ----------------------------------------------------
-        if (weapons != null && weapons.HasWeapon && !weapons.CurrentWeaponInstance.def.isMelee && cameraTransform != null)
+        if (cameraTransform != null)
         {
-            // If holding a gun, force the ENTIRE player to face the camera direction
-            Vector3 camForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
-            Quaternion targetRot = Quaternion.LookRotation(camForward, Vector3.up) * Quaternion.Euler(0, 180f, 0); // The 180 flip we added earlier
-            
-            // Notice we use 'transform.rotation' instead of 't.rotation' so it moves the body AND the gun
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, turnSpeed * Time.deltaTime);
-        }
-        else if (rotateToMoveDirection)
-        {
-            // If unarmed or melee, rotate towards movement direction
-            Vector3 faceDir = horizontalVelocity;
-            if (faceDir.sqrMagnitude > 0.25f)
+            Quaternion targetRot;
+
+            // When moving, face the movement direction (A = left, D = right)
+            if (horizontalVelocity.sqrMagnitude > 0.25f)
             {
-                Quaternion targetRot = Quaternion.LookRotation(faceDir.normalized, Vector3.up);
-                transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, turnSpeed * Time.deltaTime);
+                targetRot = Quaternion.LookRotation(horizontalVelocity.normalized, Vector3.up);
             }
+            else
+            {
+                // When standing still, face where the camera is looking (so mouse aims)
+                Vector3 camForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
+                targetRot = Quaternion.LookRotation(camForward, Vector3.up);
+            }
+
+            Transform t = meshRoot != null ? meshRoot : transform;
+            t.rotation = Quaternion.Slerp(t.rotation, targetRot, turnSpeed * Time.deltaTime);
         }
 
         UpdateAnimator();

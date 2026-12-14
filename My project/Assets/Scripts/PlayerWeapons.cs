@@ -112,11 +112,11 @@ public class PlayerWeapons : MonoBehaviour
     }
 
     // --- THIS IS THE ONLY ROTATION CODE IN THIS SCRIPT ---
-    void LateUpdate()
+    /*
+     void LateUpdate()
     {
         if (weaponHolder != null && aimOrigin != null && HasWeapon && !CurrentWeaponInstance.def.isMelee)
         {
-            // Make the weapon holder point exactly where the camera is pointing
             weaponHolder.rotation = aimOrigin.rotation;
         }
         else if (weaponHolder != null)
@@ -124,6 +124,7 @@ public class PlayerWeapons : MonoBehaviour
             weaponHolder.localRotation = Quaternion.identity;
         }
     }
+    */
 
     public void AddWeapon(WeaponDefinition def)
     {
