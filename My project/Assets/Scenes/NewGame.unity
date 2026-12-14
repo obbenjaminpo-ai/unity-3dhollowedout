@@ -21388,17 +21388,17 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 710120f55f9dfc24baa9595271565730,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.1831665
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 710120f55f9dfc24baa9595271565730,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.97800016
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 710120f55f9dfc24baa9595271565730,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.03
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 710120f55f9dfc24baa9595271565730,
         type: 3}
@@ -21439,6 +21439,26 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: npc
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 710120f55f9dfc24baa9595271565730,
+        type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 8990465f43c84cd49a774d8bf7d639ef, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 710120f55f9dfc24baa9595271565730,
+        type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 710120f55f9dfc24baa9595271565730,
+        type: 3}
+      propertyPath: m_WarningMessage
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 710120f55f9dfc24baa9595271565730,
+        type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -29837,9 +29857,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 0.7756045
-  m_Height: 3.605433
+  m_Height: 3.7485046
   m_Direction: 1
-  m_Center: {x: 0, y: 0.8027165, z: 0}
+  m_Center: {x: 0, y: 1.7176247, z: 0}
 --- !u!4 &1321708261
 Transform:
   m_ObjectHideFlags: 0
@@ -29849,7 +29869,7 @@ Transform:
   m_GameObject: {fileID: 1321708256}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 517.64, y: 6.02, z: -63.08}
+  m_LocalPosition: {x: 517.64, y: 5, z: -63.08}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
