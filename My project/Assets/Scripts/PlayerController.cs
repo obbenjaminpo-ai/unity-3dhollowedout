@@ -187,19 +187,9 @@ public class PlayerController : MonoBehaviour
         // ---- rotation ----------------------------------------------------
         if (cameraTransform != null)
         {
-            Quaternion targetRot;
-
-            // When moving, face the movement direction (A = left, D = right)
-            if (horizontalVelocity.sqrMagnitude > 0.25f)
-            {
-                targetRot = Quaternion.LookRotation(horizontalVelocity.normalized, Vector3.up);
-            }
-            else
-            {
-                // When standing still, face where the camera is looking (so mouse aims)
-                Vector3 camForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
-                targetRot = Quaternion.LookRotation(camForward, Vector3.up);
-            }
+            // Always face the camera direction (A / D strafes left/right while aiming forward)
+            Vector3 camForward = Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized;
+            Quaternion targetRot = Quaternion.LookRotation(camForward, Vector3.up);
 
             Transform t = meshRoot != null ? meshRoot : transform;
             t.rotation = Quaternion.Slerp(t.rotation, targetRot, turnSpeed * Time.deltaTime);
@@ -235,7 +225,7 @@ public class PlayerController : MonoBehaviour
     void UpdateAnimator()
     {
         if (animator == null) return;
-        animator.SetFloat("Speed", horizontalVelocity.magnitude, 0.1f, Time.deltaTime);
+        animator.SetFloat("Speed", horizontalVelocity.magnitude, 0.15f, Time.deltaTime);
         animator.SetBool("Grounded",  controller.isGrounded);
         animator.SetBool("Crouching", IsCrouching);
         animator.SetBool("Sliding",   sliding);

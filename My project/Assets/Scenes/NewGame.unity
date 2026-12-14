@@ -19507,6 +19507,12 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 869286930}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &871683795 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -3480699329000672020, guid: b853cbbd41e311244ba1597d43c4fe36,
+    type: 3}
+  m_PrefabInstance: {fileID: 1914489495}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &873300406
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21470,6 +21476,12 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4000013041734426, guid: d803e729730d97a4e89edf13b602b3f4,
     type: 3}
   m_PrefabInstance: {fileID: 2138640606}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &955288233 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8021001004253913084, guid: b853cbbd41e311244ba1597d43c4fe36,
+    type: 3}
+  m_PrefabInstance: {fileID: 1914489495}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &958546887
 PrefabInstance:
@@ -28879,6 +28891,12 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d803e729730d97a4e89edf13b602b3f4, type: 3}
+--- !u!4 &1252390281 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 366175167995203695, guid: b853cbbd41e311244ba1597d43c4fe36,
+    type: 3}
+  m_PrefabInstance: {fileID: 1914489495}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1252542152
 GameObject:
   m_ObjectHideFlags: 0
@@ -42597,6 +42615,10 @@ PrefabInstance:
         type: 3}
       insertIndex: -1
       addedObject: {fileID: 1963984293}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: b853cbbd41e311244ba1597d43c4fe36,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1963984294}
   m_SourcePrefab: {fileID: 100100000, guid: b853cbbd41e311244ba1597d43c4fe36, type: 3}
 --- !u!1001 &1914915444
 PrefabInstance:
@@ -43992,6 +44014,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   hips: {fileID: 1389877637}
+--- !u!114 &1963984294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1963984290}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdc3db4606d4bca448bbe2c1df0d2ead, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hips: {fileID: 1389877637}
+  spine: {fileID: 871683795}
+  spine1: {fileID: 955288233}
+  spine2: {fileID: 1252390281}
+  followSpeed: 12
+  maxSideYaw: 50
+  maxBackYaw: 25
+  spineCounterWeight: 1
 --- !u!1001 &1968492643
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -49233,6 +49275,12 @@ PrefabInstance:
       propertyPath: m_Name
       value: AK74
       objectReference: {fileID: 0}
+    - target: {fileID: 6459378257019420921, guid: 6aaf523b8071c8f4492180255ea94fd3,
+        type: 3}
+      propertyPath: weaponToPickup.visualPrefab
+      value: 
+      objectReference: {fileID: 1487774384131766, guid: ee329c3cd08e58645834d20702d7f6c6,
+        type: 3}
     - target: {fileID: 7620803423709909870, guid: 6aaf523b8071c8f4492180255ea94fd3,
         type: 3}
       propertyPath: m_LocalScale.x
