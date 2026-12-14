@@ -15,7 +15,7 @@ public class SettingsManager : MonoBehaviour
     [Header("Controls Settings")]
     public Slider sensitivitySlider;
     public Toggle invertYToggle;
-    
+
     [Header("Player References")]
     public ThirdPersonCamera cameraScript;
 
@@ -23,33 +23,63 @@ public class SettingsManager : MonoBehaviour
     {
         // Load Audio
         float savedVolume = PlayerPrefs.GetFloat("MasterVol", 0.8f);
-        masterVolumeSlider.value = savedVolume;
+        if (masterVolumeSlider != null)
+            masterVolumeSlider.value = savedVolume;
         AudioListener.volume = savedVolume;
 
-        // Load Controls
-        sensitivitySlider.value = PlayerPrefs.GetFloat("Sensitivity", 2.5f);
-        invertYToggle.isOn = PlayerPrefs.GetInt("InvertY", 0) == 1;
-        
-        ApplyControls();
+        // Load Sensitivity
+        float savedSensitivity = PlayerPrefs.GetFloat("Sensitivity", 2.5f);
+        if (sensitivitySlider != null)
+            sensitivitySlider.value = savedSensitivity;
+
+        // Use a fresh key so the game starts NORMAL (not inverted) the first time
+        bool savedInvertY = PlayerPrefs.GetInt("InvertY_v2", 0) == 1;
+        if (invertYToggle != null)
+            invertYToggle.isOn = savedInvertY;
+
+        if (cameraScript != null)
+        {
+            cameraScript.sensitivity = savedSensitivity;
+            cameraScript.invertY = savedInvertY;
+        }
 
         // Hide Controls Panel on start
-        controlsPanel.SetActive(false);
+        if (controlsPanel != null)
+            controlsPanel.SetActive(false);
+    }
+
+    void Update()
+    {
+        // Apply live every frame so sliders and toggle always work immediately
+        if (masterVolumeSlider != null)
+        {
+            AudioListener.volume = masterVolumeSlider.value;
+        }
+
+        if (cameraScript != null)
+        {
+            if (sensitivitySlider != null)
+                cameraScript.sensitivity = sensitivitySlider.value;
+
+            if (invertYToggle != null)
+                cameraScript.invertY = invertYToggle.isOn;
+        }
     }
 
     // --- TAB SWITCHING ---
     public void OpenAudioTab()
     {
-        audioPanel.SetActive(true);
-        controlsPanel.SetActive(false);
+        if (audioPanel != null) audioPanel.SetActive(true);
+        if (controlsPanel != null) controlsPanel.SetActive(false);
     }
 
     public void OpenControlsTab()
     {
-        audioPanel.SetActive(false);
-        controlsPanel.SetActive(true);
+        if (audioPanel != null) audioPanel.SetActive(false);
+        if (controlsPanel != null) controlsPanel.SetActive(true);
     }
 
-    // --- APPLY SETTINGS ---
+    // --- SAVE / APPLY ---
     public void SetMasterVolume(float volume)
     {
         AudioListener.volume = volume;
@@ -58,13 +88,18 @@ public class SettingsManager : MonoBehaviour
 
     public void ApplyControls()
     {
-        PlayerPrefs.SetFloat("Sensitivity", sensitivitySlider.value);
-        PlayerPrefs.SetInt("InvertY", invertYToggle.isOn ? 1 : 0);
+        if (sensitivitySlider != null)
+            PlayerPrefs.SetFloat("Sensitivity", sensitivitySlider.value);
+
+        if (invertYToggle != null)
+            PlayerPrefs.SetInt("InvertY_v2", invertYToggle.isOn ? 1 : 0);
 
         if (cameraScript != null)
         {
-            cameraScript.sensitivity = sensitivitySlider.value;
-            cameraScript.invertY = invertYToggle.isOn;
+            if (sensitivitySlider != null)
+                cameraScript.sensitivity = sensitivitySlider.value;
+            if (invertYToggle != null)
+                cameraScript.invertY = invertYToggle.isOn;
         }
     }
 }

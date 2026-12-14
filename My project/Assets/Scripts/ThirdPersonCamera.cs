@@ -6,7 +6,7 @@ public class ThirdPersonCamera : MonoBehaviour
 {
     [Header("Target")]
     public Transform target;
-    public PlayerController player;        // for crouch eye height
+    public PlayerController player;
     public float fallbackHeight = 1.6f;
 
     [Header("Orbit")]
@@ -15,7 +15,6 @@ public class ThirdPersonCamera : MonoBehaviour
     public float minPitch = -30f;
     public float maxPitch = 65f;
     public float sensitivity = 2.5f;
-    public bool invertY = false;
     public float aimSensitivityMultiplier = 0.55f;
 
     [Header("Shoulder Offset")]
@@ -36,6 +35,7 @@ public class ThirdPersonCamera : MonoBehaviour
     public bool lockCursorOnStart = true;
 
     public bool IsAiming { get; set; }
+    public bool invertY = false;
 
     private Camera cam;
     private float yaw;
@@ -63,24 +63,22 @@ public class ThirdPersonCamera : MonoBehaviour
     {
         if (target == null) return;
 
-        // ---- 1. Mouse look (only when cursor locked) -------------------
+        // ---- 1. Mouse look ---------------------------------------------
         bool inputEnabled = Cursor.lockState == CursorLockMode.Locked;
         if (inputEnabled)
         {
             float sens = sensitivity * (IsAiming ? aimSensitivityMultiplier : 1f);
-            
             yaw += Input.GetAxis("Mouse X") * sens;
-            
-            // --- THIS IS THE NEW INVERT Y LOGIC ---
-            float yInput = Input.GetAxis("Mouse Y") * (invertY ? -1f : 1f);
+
+            float yInput = Input.GetAxis("Mouse Y");
+            if (invertY) yInput = -yInput;
             pitch -= yInput * sens;
-            // --------------------------------------
-            
+
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
         }
 
-        // ---- 2. Pivot ---------------------------------------------------
-        float eye   = player != null ? player.CurrentEyeHeight : fallbackHeight;
+        // ---- 2. Pivot --------------------------------------------------
+        float eye = player != null ? player.CurrentEyeHeight : fallbackHeight;
         Vector3 pivot = target.position + Vector3.up * eye;
 
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
@@ -103,7 +101,7 @@ public class ThirdPersonCamera : MonoBehaviour
         transform.position = desired;
         transform.rotation = rotation;
 
-        // ---- 4. FOV zoom ------------------------------------------------
+        // ---- 4. FOV zoom -----------------------------------------------
         if (cam != null)
         {
             float targetFov = IsAiming ? aimFov : normalFov;
@@ -111,7 +109,6 @@ public class ThirdPersonCamera : MonoBehaviour
         }
     }
 
-    /// <summary>Returns the world point the camera is looking at (ignores the player).</summary>
     public Vector3 GetAimPoint(float maxDistance)
     {
         Ray ray = new Ray(transform.position, transform.forward);
