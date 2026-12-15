@@ -236,8 +236,17 @@ public class PlayerWeapons : MonoBehaviour
         if (Physics.Raycast(origin, dir, out RaycastHit hit, CurrentWeaponInstance.def.range, hitLayers, QueryTriggerInteraction.Ignore))
         {
             hitPoint = hit.point;
+
+            if (BulletImpactManager.Instance != null)
+                BulletImpactManager.Instance.SpawnImpact(hit.point, hit.normal);
+
             var dmg = hit.collider.GetComponentInParent<IDamageable>();
-            if (dmg != null) dmg.TakeDamage(CurrentWeaponInstance.def.damage);
+            if (dmg != null && hit.collider.transform.root != transform.root)
+            {
+                dmg.TakeDamage(CurrentWeaponInstance.def.damage);
+                if (HitmarkerUI.Instance != null)
+                    HitmarkerUI.Instance.ShowHit();
+            }
         }
 
         if (activeMuzzleFlash != null) activeMuzzleFlash.Play(); 
