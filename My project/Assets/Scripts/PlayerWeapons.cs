@@ -244,6 +244,7 @@ public class PlayerWeapons : MonoBehaviour
             if (dmg != null && hit.collider.transform.root != transform.root)
             {
                 dmg.TakeDamage(CurrentWeaponInstance.def.damage);
+
                 if (HitmarkerUI.Instance != null)
                     HitmarkerUI.Instance.ShowHit();
             }

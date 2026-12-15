@@ -31,12 +31,19 @@ public class EnemyAI : MonoBehaviour
     public LineRenderer shotLine;
     public float lineDuration = 0.06f;
 
+    [Header("Animation")]
+    public Animator animator;
+    public string speedParameter = "Speed";
+    public string shootTriggerParameter = "Shoot";
+    public string deathTriggerParameter = "Die";
+
     private NavMeshAgent agent;
     private Health health;
     private int patrolIndex;
     private float waitTimer;
     private float nextShotTime;
     private float lineTimer;
+    private float nextPathTime;
     private bool isDead;
 
     void Start()
@@ -44,11 +51,14 @@ public class EnemyAI : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         health = GetComponent<Health>();
 
-        // Match your 2x scaled character
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
+
         agent.radius = 0.6f;
         agent.height = 3.2f;
         agent.speed = 2.2f;
         agent.stoppingDistance = 3f;
+        agent.autoBraking = true;
 
         if (player == null)
         {
@@ -70,6 +80,12 @@ public class EnemyAI : MonoBehaviour
     void Update()
     {
         if (isDead || player == null || !agent.isOnNavMesh) return;
+
+        // Update walk/idle animation speed from agent velocity
+        if (animator != null)
+        {
+            animator.SetFloat(speedParameter, agent.velocity.magnitude, 0.1f, Time.deltaTime);
+        }
 
         if (lineTimer > 0f)
         {
@@ -99,11 +115,11 @@ public class EnemyAI : MonoBehaviour
 
         if (canSeePlayer)
         {
-            FaceTarget(player.position);
-
             if (dist <= shootRange)
             {
+                // Stop and aim at player
                 agent.isStopped = true;
+                FaceTarget(player.position);
 
                 if (Time.time >= nextShotTime)
                 {
@@ -113,8 +129,14 @@ public class EnemyAI : MonoBehaviour
             }
             else
             {
+                // Chase player (do not fight NavMeshAgent rotation while moving)
                 agent.isStopped = false;
-                agent.SetDestination(player.position);
+
+                if (Time.time >= nextPathTime)
+                {
+                    nextPathTime = Time.time + 0.2f;
+                    agent.SetDestination(player.position);
+                }
             }
         }
         else
@@ -164,20 +186,20 @@ public class EnemyAI : MonoBehaviour
 
     void ShootPlayer(Vector3 from, Vector3 to)
     {
-        // Instantiate Muzzle Flash at fire point
+        if (animator != null)
+            animator.SetTrigger(shootTriggerParameter);
+
         if (muzzleFlashPrefab != null)
         {
             Transform spawnPoint = firePoint != null ? firePoint : transform;
             Instantiate(muzzleFlashPrefab, spawnPoint.position, spawnPoint.rotation);
         }
 
-        // Instantiate Impact effect at player position
         if (impactPrefab != null)
         {
             Instantiate(impactPrefab, to, Quaternion.LookRotation((to - from).normalized));
         }
 
-        // Draw red tracer line
         if (shotLine != null)
         {
             shotLine.enabled = true;
@@ -186,7 +208,6 @@ public class EnemyAI : MonoBehaviour
             lineTimer = lineDuration;
         }
 
-        // Damage Player
         Health playerHealth = player.GetComponentInParent<Health>();
         if (playerHealth != null)
             playerHealth.TakeDamage(damage);
@@ -201,6 +222,13 @@ public class EnemyAI : MonoBehaviour
 
         Collider[] cols = GetComponentsInChildren<Collider>();
         foreach (Collider c in cols) c.enabled = false;
+
+        // Stop locking hips so the death animation can play naturally
+        KeepHipsInPlace hipLock = GetComponentInChildren<KeepHipsInPlace>();
+        if (hipLock != null) hipLock.enabled = false;
+
+        if (animator != null)
+            animator.SetTrigger(deathTriggerParameter);
 
         Destroy(gameObject, 3f);
     }

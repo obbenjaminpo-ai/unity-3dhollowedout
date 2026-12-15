@@ -7,7 +7,7 @@ public class PlayerHealthBarUI : MonoBehaviour
 {
     public Health playerHealth;
     public Image fillImage;
-    public Text healthText;
+    public Text healthText; // Optional (Legacy UI Text)
 
     void Start()
     {
@@ -17,25 +17,36 @@ public class PlayerHealthBarUI : MonoBehaviour
             if (p != null) playerHealth = p.GetComponent<Health>();
         }
 
-        if (playerHealth != null)
+        if (fillImage == null)
+            fillImage = GetComponentInChildren<Image>();
+
+        UpdateUI();
+    }
+
+    void LateUpdate()
+    {
+        // Auto-find if still missing
+        if (playerHealth == null)
         {
-            playerHealth.OnHealthChanged += UpdateUI;
-            UpdateUI(playerHealth.currentHealth, playerHealth.maxHealth);
+            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null) playerHealth = p.GetComponent<Health>();
         }
+
+        UpdateUI();
     }
 
-    void OnDestroy()
+    void UpdateUI()
     {
-        if (playerHealth != null)
-            playerHealth.OnHealthChanged -= UpdateUI;
-    }
+        if (playerHealth == null) return;
 
-    void UpdateUI(float current, float max)
-    {
-        if (fillImage != null)
-            fillImage.fillAmount = Mathf.Clamp01(current / max);
+        if (fillImage != null && playerHealth.maxHealth > 0f)
+        {
+            fillImage.fillAmount = Mathf.Clamp01(playerHealth.currentHealth / playerHealth.maxHealth);
+        }
 
         if (healthText != null)
-            healthText.text = $"{Mathf.CeilToInt(current)} / {Mathf.CeilToInt(max)}";
+        {
+            healthText.text = $"{Mathf.CeilToInt(playerHealth.currentHealth)} / {Mathf.CeilToInt(playerHealth.maxHealth)}";
+        }
     }
 }
