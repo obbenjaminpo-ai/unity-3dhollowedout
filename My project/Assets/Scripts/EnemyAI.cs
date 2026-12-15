@@ -29,6 +29,7 @@ public class EnemyAI : MonoBehaviour
 
     [Header("Shot Line")]
     public LineRenderer shotLine;
+    public AudioClip enemyShotSound;
     public float lineDuration = 0.06f;
 
     [Header("Animation")]
@@ -186,6 +187,9 @@ public class EnemyAI : MonoBehaviour
 
     void ShootPlayer(Vector3 from, Vector3 to)
     {
+        if (enemyShotSound != null)
+        AudioSource.PlayClipAtPoint(enemyShotSound, from);
+        
         if (animator != null)
             animator.SetTrigger(shootTriggerParameter);
 

@@ -24,6 +24,7 @@ public class WeaponDefinition
     public GameObject visualPrefab;
     public Vector3 spawnPosOffset = Vector3.zero;
     public Vector3 spawnRotOffset = Vector3.zero;
+    public AudioClip fireSound;
 }
 
 public class WeaponInstance
@@ -51,12 +52,20 @@ public class PlayerWeapons : MonoBehaviour
     [Header("Melee")]
     public float meleeRadius = 0.6f;
 
+    [Header("Audio")]
+    public AudioSource weaponAudioSource; // Optional
+    public AudioClip gunshotSound;        // Default gunshot sound
+
     [Header("Visuals")]
     public Transform muzzlePoint;
     public ParticleSystem activeMuzzleFlash;
     public LineRenderer bulletTracer;
     private float tracerTimer = 0f;
     private GameObject activeWeaponVisual;
+
+    [Header("Audio & Animation")]
+    public AudioClip reloadSound;
+    public Animator animator;
 
     [Header("Inventory (Runtime)")]
     public List<WeaponInstance> inventory = new List<WeaponInstance>();
@@ -252,6 +261,23 @@ public class PlayerWeapons : MonoBehaviour
 
         if (activeMuzzleFlash != null) activeMuzzleFlash.Play(); 
 
+         AudioClip clipToPlay = (CurrentWeaponInstance != null && CurrentWeaponInstance.def.fireSound != null)
+            ? CurrentWeaponInstance.def.fireSound
+            : gunshotSound;
+
+        if (clipToPlay != null)
+        {
+            if (weaponAudioSource != null)
+            {
+                weaponAudioSource.PlayOneShot(clipToPlay);
+            }
+            else
+            {
+                Vector3 soundPos = muzzlePoint != null ? muzzlePoint.position : transform.position;
+                AudioSource.PlayClipAtPoint(clipToPlay, soundPos);
+            }
+        }
+
         if (muzzlePoint != null && bulletTracer != null)
         {
            // muzzlePoint.LookAt(hitPoint); 
@@ -274,11 +300,20 @@ public class PlayerWeapons : MonoBehaviour
         }
     }
 
-    public void Reload()
+     public void Reload()
     {
         if (IsReloading || !HasWeapon || CurrentWeaponInstance.def.isMelee) return;
         if (CurrentWeaponInstance.currentAmmo >= CurrentWeaponInstance.def.magazineSize) return;
         if (CurrentWeaponInstance.currentReserve <= 0) return;
+
+        
+        if (animator == null) animator = GetComponentInChildren<Animator>();
+        if (animator != null) animator.SetTrigger("Reload");
+
+        if (reloadSound != null)
+            AudioSource.PlayClipAtPoint(reloadSound, transform.position, 0.8f);
+        
+
         StartCoroutine(ReloadRoutine());
     }
 

@@ -14,59 +14,41 @@ public class EnemySpawner : MonoBehaviour
     public Transform[] patrolPoints;
 
     [Header("Wave Settings")]
-    public int maxAliveEnemies = 4;
-    public float spawnInterval = 4f;
+    public int maxAliveEnemies = 4; // Kept so Inspector doesn't lose value
+    public float spawnInterval = 4f; // Unused now (kept for compatibility)
     public bool spawnOnStart = true;
-
-    private float spawnTimer;
-    private int aliveCount;
 
     void Start()
     {
         if (spawnOnStart)
-            SpawnEnemy();
-
-        spawnTimer = spawnInterval;
-    }
-
-    void Update()
-    {
-        spawnTimer -= Time.deltaTime;
-
-        if (spawnTimer <= 0f && aliveCount < maxAliveEnemies)
         {
-            SpawnEnemy();
-            spawnTimer = spawnInterval;
+            SpawnAllEnemiesOnce();
         }
     }
 
-    public void SpawnEnemy()
+    void SpawnAllEnemiesOnce()
     {
         if (enemyPrefab == null || spawnPoints == null || spawnPoints.Length == 0)
             return;
 
-        int index = Random.Range(0, spawnPoints.Length);
-        Transform point = spawnPoints[index];
+        int count = Mathf.Min(spawnPoints.Length, maxAliveEnemies);
 
-        // Instantiate enemy
-        GameObject spawned = Instantiate(enemyPrefab, point.position, point.rotation);
-        aliveCount++;
-
-        // Pass scene references to the spawned enemy
-        EnemyAI ai = spawned.GetComponent<EnemyAI>();
-        if (ai != null)
+        for (int i = 0; i < count; i++)
         {
-            GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-            if (playerObj != null) ai.player = playerObj.transform;
+            Transform point = spawnPoints[i];
+            if (point == null) continue;
 
-            ai.patrolPoints = patrolPoints;
-        }
+            // Instantiate each enemy once at the beginning of the game
+            GameObject spawned = Instantiate(enemyPrefab, point.position, point.rotation);
 
-        // Track when it dies
-        Health h = spawned.GetComponentInChildren<Health>();
-        if (h != null)
-        {
-            h.OnDied += () => aliveCount--;
+            EnemyAI ai = spawned.GetComponent<EnemyAI>();
+            if (ai != null)
+            {
+                GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+                if (playerObj != null) ai.player = playerObj.transform;
+
+                ai.patrolPoints = patrolPoints;
+            }
         }
     }
 }
